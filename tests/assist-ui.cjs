@@ -6,6 +6,8 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
+const { once } = require('node:events');
+const { readFile } = require('node:fs/promises');
 const { chromium } = require('playwright');
 const testURL = process.env.AN_TEST_URL;
 const stamp = randomUUID().slice(0,8);
@@ -40,6 +42,19 @@ async function test() {
     const checked = () => page.locator('input[data-topic]:checked');
     const sizes = () => page.evaluate(() => ['topics','nodes','edges','comparisons'].map(k=>A.doc[k].length));
     await page.goto(testURL);
+    step='文献大王清单下载';
+    await page.locator('#top [data-do="settings"]').click();
+    await page.locator('[data-do="nav:literature"]').click();
+    const [download]=await Promise.all([
+      page.waitForEvent('download'),page.locator('[data-do="manifest"]').click()
+    ]);
+    assert.equal(download.suggestedFilename(),'LiteratureKing.json');
+    const exported=JSON.parse(await readFile(await download.path(),'utf8'));
+    assert.deepEqual(exported,require('../Docs/LiteratureKing.json'));
+    assert.match(exported.name,/^[\p{L}\p{N}_ .（）()-]{1,48}$/u);
+    assert.equal(exported.api,1);
+    assert.equal(exported.id,'algorithm.ace');
+    assert.deepEqual(exported.permissions,['library.search','paper.metadata']);
     await nav.click();
     await aa('edit').click();
     step='通用预设';
@@ -54,6 +69,51 @@ async function test() {
     assert.match(await ax('view').inputValue(),/gitDate/);
     await dismiss();
     const base = await sizes();
+    if(process.argv.includes('--desktop-fixture')){
+      step='空库逐批送审';
+      assert(process.send && process.connected);
+      assert.deepEqual(base,[0,0,0,0]);
+      const clientName='逐批测试 '+stamp;
+      await aa('tab','connect').click();
+      assert.equal(await ax('grantMode').inputValue(),'deferred');
+      await ax('agent').fill(clientName);
+      await aa('grant').click();
+      await modalButton('确认授权');
+      await ax('fmt').selectOption('json');
+      const spec=JSON.parse(await ax('secret').inputValue()).mcpServers.algorithm_ace;
+      await dismiss();
+      const card=page.locator('.aa-card').filter({hasText:clientName});
+      await card.waitFor();
+      assert.equal(await card.locator('[data-aa="code"]').count(),0);
+      const queued=once(process,'message');
+      process.send({key:spec.env.ALGORITHM_ACE_KEY,draft:fixture});
+      assert.equal((await queued)[0],true,'打包 MCP 未返回待审状态');
+      await aa('tab','pending').click();
+      await aa('review').click();
+      assert.equal(await ax('newTopic').inputValue(),'');
+      assert.equal(await aa('commit').count(),0);
+      step='改名后须重新预览';
+      await ax('newTopic').fill('原目标 '+stamp);
+      await aa('reviewPreview').click();
+      await aa('commit').waitFor();
+      assert.match(await preview.innerText(),/确认新建目标并导入/);
+      await ax('newTopic').fill('新目标 '+stamp);
+      assert.equal(await aa('commit').count(),0);
+      await aa('reviewPreview').click();
+      await aa('commit').waitFor();
+      assert((await preview.innerText()).includes('新目标 '+stamp));
+      assert.equal(await page.evaluate(async()=> (await A.api('load')).rev),0);
+      await aa('reject').click();
+      await modalButton('确认');
+      await aa('review').waitFor({state:'detached'});
+      await aa('tab','connect').click();
+      await card.locator('[data-aa="revoke"]').click();
+      await modalButton('确认');
+      await card.waitFor({state:'detached'});
+      await aa('tab','import').click();
+      assert.deepEqual(await sizes(),base);
+      console.log('PASS packaged MCP: empty library, review, rename, preview invalidation, rejection');
+    }
     step='目标';
     await aa('topic').click();
     await modal.locator('input[name="name"]').fill(topicName);
@@ -144,7 +204,7 @@ async function test() {
     await page.waitForFunction(n=>A.rev>n,batchRev+1);
     assert.deepEqual(await sizes(),base);
     assert.deepEqual(errors,[]);
-    console.log('PASS assistant UI: presets, selected chat, review, save, dedupe, MCP, plugins, batch undo');
+    console.log('PASS assistant UI: LiteratureKing manifest, presets, selected chat, review, save, dedupe, MCP, plugins, batch undo');
   } catch (err) {
     const clean = String(err?.message||'').replaceAll(testURL,'[本机测试地址]').split('\n').slice(0,5).join('\n');
     throw Error(step+' · '+clean);

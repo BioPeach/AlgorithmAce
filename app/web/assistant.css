@@ -27,6 +27,18 @@
 .aa .aa-foot,.aa .aa-pick{display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap;margin-top:9px}
 .aa .aa-calls>button{display:flex;justify-content:flex-start;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;min-height:34px;border-radius:5px}
 .aa .aa-card{border-top:1px solid var(--line);padding:8px 0}
+.aa .aa-review-scope{padding:10px 12px;background:var(--bg);border-radius:var(--rad,7px);border:1px solid var(--line);margin-top:10px}
+.aa .aa-review-scope .aa-topicbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 8px;max-height:155px;padding-bottom:4px}
+.aa .aa-review-scope .aa-check{min-width:0;margin:4px 0}
+.aa .aa-review-scope .aa-check input{flex:none}
+.aa .aa-review-input{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px}
+.aa .aa-review-input input{min-width:165px;flex:1}
+.aa .aa-review-scope small{display:block;margin-top:6px}
+.aa .aa-review-scope .aa-summary{margin:7px 0}
+.aa .aa-batch-result:empty{display:none}
+.aa .aa-batch-result:not(:empty){margin-top:10px}
+.aa .aa-panel details{margin-top:7px}
+.aa .aa-panel summary{color:var(--p)}
 .aa .aa-pick{margin-bottom:8px}
 .aa .aa-pick select{max-width:100%}
 .aa .aa-pick input{width:62px}

@@ -4,6 +4,7 @@ The transport pattern and app-scoped permission model are adapted from
 Research Octopus (app/store.py, AGPL-3.0-only). No client-supplied code is run.
 """
 from __future__ import annotations
+import base64
 import contextlib
 import copy
 import datetime as dt
@@ -30,6 +31,8 @@ PERMS = {
     'import.propose': '提交待审核的结构化草稿（不直接写库）',
 }
 DEFAULT_CALL = '总结这个进算法'
+# Only the unmodified distribution preset may be shared on review-only grants.
+PUBLIC_PRESET_SHA256 = '737b583e5e53e3aad3ec3c11d2d610e873095b98b008ebd29accf2ab52b8277e'
 VALID_KEY = re.compile(r'^[a-zA-Z0-9_\-.]{1,100}$')
 SAFE_DATE = re.compile(r'^(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?$')
 
@@ -167,9 +170,19 @@ def grantrow(c, grant_id):
     return g
 
 
+def per_batch(grant):
+    # Empty scope has no read access. This mode cannot be requested by plugins.
+    return (grant['kind']=='mcp' and json.loads(grant['topics'])==[] and
+            json.loads(grant['perms'])==['import.propose'])
+
+
 def register(c, x, d):
-    ids = allowed_ids(d, x.get('topics'))
     kind = x.get('kind')
+    deferred=x.get('deferred') is True
+    if deferred and (kind!='mcp' or x.get('topics') or 'topic' in x or 'newTopic' in x or
+                     x.get('details') or x.get('propose') is not True):
+        raise ValueError('每批选择仅用于助手送审，不得预先指定目标或授予读取权限。')
+    ids=[] if deferred else allowed_ids(d, x.get('topics'))
     mid = ''
     if kind == 'plugin':
         m = manifest(x.get('manifest'))
@@ -178,7 +191,7 @@ def register(c, x, d):
             raise ValueError('已安装此插件，请先撤销旧授权。')
     elif kind == 'mcp':
         name = word(x.get('name'), 70) or 'AI 助手'
-        perms = ['topics.read', 'nodes.read']
+        perms = [] if deferred else ['topics.read', 'nodes.read']
         if x.get('details') is True:
             perms.extend(['details.read', 'comparisons.read'])
         if x.get('propose') is True:
@@ -189,7 +202,28 @@ def register(c, x, d):
     c.execute('INSERT INTO auth VALUES(?,?,?,?,?,?,?,?,?,?)',
               (keyid,kind,name,dump(ids),dump(perms),h(token),now(),mid,None,0))
     audit(c, name, '用户授权 · '+', '.join(perms))
-    return dict(id=keyid, key=token, command=command(kind=='plugin'), kind=kind, name=name, permissions=perms)
+    return dict(id=keyid, key=token, deferred=deferred, command=command(kind=='plugin'), kind=kind, name=name, permissions=perms)
+
+
+def codex_key(c):
+    # A dedicated, device-only grant. A revoked connection never self-registers.
+    sealed=setting(c,'codex.dpapi')
+    if not sealed:return ''
+    token=S.protect(base64.b64decode(sealed),True).decode('ascii')
+    g=c.execute('SELECT * FROM auth WHERE id=? AND digest=?',
+                (setting(c,'codex.grant'),h(token))).fetchone()
+    return token if g and per_batch(g) else ''
+
+
+def link_codex():
+    """Called explicitly during local setup. Nothing secret goes to stdout or TOML."""
+    with local() as c:
+        if codex_key(c):return
+        g=register(c,dict(kind='mcp',name='Codex',deferred=True,topics=[],propose=True),{})
+        sealed=base64.b64encode(S.protect(g['key'].encode('ascii'))).decode('ascii')
+        c.executemany('INSERT OR REPLACE INTO option(k,value) VALUES (?,?)',
+                      [('codex.grant',g['id']),('codex.dpapi',sealed)])
+        if not codex_key(c):raise ValueError('Codex 本机凭据保存失败。')
 
 
 def command(plugin=False):
@@ -203,26 +237,34 @@ def config(c):
     grants = []
     for g in c.execute('SELECT id,kind,name,topics,perms,made,manifest FROM auth ORDER BY made DESC'):
         a = dict(g)
+        a['deferred']=per_batch(g)
         for k in ('topics','perms'):
             a[k] = json.loads(a[k])
         grants.append(a)
-    return dict(grants=grants, permissions=PERMS, command=command(), plugin=command(True),
-                pending=[dict(r) for r in c.execute(
+    deferred_ids={g['id'] for g in grants if g['deferred']}
+    return dict(grants=grants, permissions=PERMS, command=command(), plugin=command(True),deferredSupported=True,
+                pending=[dict(r,deferred=r['grant_id'] in deferred_ids) for r in c.execute(
                     "SELECT id,made,source,grant_id,status FROM requests WHERE status='pending' ORDER BY made DESC LIMIT 101")],
                 log=[dict(r) for r in c.execute('SELECT stamp,name,action FROM journal ORDER BY seq DESC LIMIT 80')],
                 trigger=setting(c,'trigger',DEFAULT_CALL), preset=setting(c,'preset') or base_text())
 
 
-def base_text():
-    for path in (Path(S.ROOT)/'Docs'/'prompt.txt', Path(S.ROOT)/'app'/'preset.txt', Path(__file__).with_name('preset.txt'),
-                 Path(S.ROOT)/'算法能手-通用提示词.txt'):
+def base_text(public=False):
+    paths=[Path(S.ROOT)/'Docs'/'prompt.txt']
+    if not public:
+        paths.extend([Path(S.ROOT)/'app'/'preset.txt', Path(__file__).with_name('preset.txt'),
+                      Path(S.ROOT)/'算法能手-通用提示词.txt'])
+    for path in paths:
         if path.exists():
-            return path.read_text('utf-8-sig').strip()
+            text=path.read_text('utf-8-sig').strip()
+            if not public or h(text)==PUBLIC_PRESET_SHA256:return text
     return '仅在用户主动要求总结这个进算法时，整理已分析过的团队、算法、版本、证据、批注、笔记、演进和可编辑比较、总结。未核实的时间留空，保留手写内容。'
 
 
 def revoke(c, keyid):
     row = grantrow(c, keyid)
+    if setting(c,'codex.grant')==keyid:
+        c.execute("DELETE FROM option WHERE k IN ('codex.grant','codex.dpapi')")
     c.execute('DELETE FROM auth WHERE id=?', (keyid,))
     c.execute("UPDATE requests SET status='revoked',payload='' WHERE grant_id=? AND status='pending'", (keyid,))
     audit(c, row['name'], '撤销权限并取消其待审批件')
@@ -822,18 +864,56 @@ def tag(code):
 
 def guarded_action(c,x,commit=False):
     top=S.load()
+    deferred=False
+    new_name=''
     if commit and top['rev']!=x.get('rev'):raise ValueError('材料已更新，请重新预览后再确认。')
     if x.get('id'):
         r=queued(c,x['id'])
         g=grantrow(c,r['grant_id'])
         checkperm(g,'import.propose')
         a=json.loads(r['payload'])
-        plan=Import(top,scope(c,a,g),r['source'],a['draft'],True,a).plan()
+        deferred=per_batch(g)
+        if deferred:
+            # The client can only put a proposal in the queue. Resolve destinations
+            # here from the desktop request, never from model output.
+            ids=array(x.get('topics'))
+            ids=allowed_ids(top['doc'],ids) if ids else []
+            new_name=word(x.get('newTopic'),160)
+            if (ids or new_name) and has_target(a['draft']):
+                raise ValueError('旧草稿含预选目标，请核对并重新送审。')
+            if not ids and not new_name:
+                if commit:raise ValueError('请先在本机选择或新建研究目标。')
+                return dict(deferred=True,needsTarget=True,rev=top['rev'],payload=a,
+                            changed=False,meta={'source':r['source']},details=[])
+            a['topics']=ids[:]
+            a['newTopic']=new_name
+            if new_name:
+                if any(canon(t['name'])==canon(new_name) for t in top['doc']['topics']):
+                    raise ValueError('已有同名研究目标，请从已有目标中选择。')
+                # Stable across preview/commit, unique per pending batch.
+                new_id='t'+r['id']
+                if any(t['id']==new_id for t in top['doc']['topics']):raise ValueError('目标编号已存在，请重新核对本批记录。')
+                top['doc']['topics'].append(dict(id=new_id,name=new_name,desc='',aliases='',pinned=False,
+                                                  created=r['made'],modified=r['made']))
+                ids.append(new_id)
+            plan=Import(top,ids,r['source'],a['draft'],True,a).plan()
+            if new_name:
+                in_use=any(new_id in row.get('topics',[]) for table in ('nodes','comparisons') for row in plan.d[table])
+                if not in_use:
+                    raise ValueError('没有可以写入新目标的内容。未创建空目标，请核对草稿。')
+                plan.details.insert(0,dict(action='新建目标',name=new_name,note='确认后与本批记录一起保存。'))
+                plan.meta['newTopic']=new_name
+        else:
+            plan=Import(top,scope(c,a,g),r['source'],a['draft'],True,a).plan()
     else:
         source=word(x.get('source'),90) or '本机导入'
         plan=Import(top,x['topics'],source,x['draft'],False,x).plan()
     status=plan.preview()
+    if deferred:
+        status.update(deferred=True,needsTarget=False)
+        if commit and not status['changed']:raise ValueError('没有可入库的变更，请先核对草稿。')
     fingerprint=h(dump([plan.rev, status['details'], plan.allowed, plan.source, plan.raw,
+                        (r['id'],new_name) if deferred else None,
                         fields(plan.meta,['instruction','session','coverage'])]))
     if not commit:
         status['fingerprint']=fingerprint
@@ -869,6 +949,7 @@ def dispatch(x):
         if op=='revoke':return revoke(c,x['id'])
         if op=='oneTime':
             g=grantrow(c,x['id'])
+            if per_batch(g):raise ValueError('每批选择必须在本机预览并确认，不能生成直写授权码。')
             if g['kind']!='mcp':raise ValueError('插件不能直接提交。')
             checkperm(g,'import.propose')
             code=secrets.token_hex(8).upper()
@@ -888,16 +969,39 @@ class AccessError(ValueError):
     pass
 
 
+def has_target(draft):
+    # Subrecords (including comments and evidence) can carry a scope of their own.
+    stack=[draft]
+    while stack:
+        item=stack.pop()
+        if isinstance(item,dict):
+            if any(k in item for k in ('topics','topic','newTopic')):return True
+            stack.extend(item.values())
+        elif isinstance(item,list):
+            stack.extend(item)
+    return False
+
+
 def bridge(method, arguments, token, kind='mcp', manifest_id=None):
     a=obj(arguments)
     with local() as c:
         g=c.execute('SELECT * FROM auth WHERE digest=? AND kind=?',(h(word(token,300)),kind)).fetchone()
         if not g or (kind=='plugin' and manifest_id!=g['manifest']):
             raise AccessError('授权无效、已撤销或插件编号不符。')
-        wanted=scope(c,a,g)
-        top=S.load()
-        allowed_ids(top['doc'],wanted)
+        deferred=per_batch(g)
+        if deferred:
+            if any(k in a for k in ('topics','topic','newTopic','code')):
+                raise ValueError('仅可提交不指定目标的待审草稿。请省略目标和授权码。')
+            if method not in ('topics','instructions','propose','receipt'):
+                raise ValueError('每批选择模式未授权读取研究库。')
+            wanted=[]
+        else:
+            wanted=scope(c,a,g)
+            top=S.load()
+            allowed_ids(top['doc'],wanted)
         audit(c,g['name'],word(method,80))
+        if deferred and method=='topics':
+            return dict(topics=[],deferred=True,message='本机每批选择，未请求列出研究库。无需预建研究目标。')
         if method=='topics':
             checkperm(g,'topics.read')
             return {'topics':topic_names(top['doc'],wanted)}
@@ -919,9 +1023,13 @@ def bridge(method, arguments, token, kind='mcp', manifest_id=None):
                 else:view.pop('edges',None)
             return view
         checkperm(g,'import.propose')
+        public=deferred or kind=='plugin'
+        trigger=DEFAULT_CALL if public else setting(c,'trigger',DEFAULT_CALL)
         if method=='instructions':
-            trigger=setting(c,'trigger',DEFAULT_CALL)
-            return dict(trigger=trigger,rules=(setting(c,'preset') or base_text()).replace(DEFAULT_CALL,trigger),format=GUIDE)
+            rules=base_text(public=True) if public else (setting(c,'preset') or base_text()).replace(DEFAULT_CALL,trigger)
+            if deferred:
+                return dict(deferred=True,trigger=trigger,rules=DEFERRED_RULES+'\n'+rules,format=GUIDE+'\n'+DEFERRED_RULES)
+            return dict(trigger=trigger,rules=rules,format=GUIDE)
         req=word(a.get('request_id'),128)
         if not req:raise ValueError('需要稳定的 request_id。')
         if method=='receipt':
@@ -930,11 +1038,23 @@ def bridge(method, arguments, token, kind='mcp', manifest_id=None):
             return dict(status=row['status'],receipt=json.loads(row['receipt']) if row['receipt'] else None)
         if method!='propose':raise ValueError('未知调用。')
         statement=word(a.get('instruction'),400)
-        trigger=setting(c,'trigger',DEFAULT_CALL)
         narrow=r'(?:不[要再]?|勿)(?:收录?|添加|带|关联|保存|导入)(?:本地)?(?:附件|资料|文件)'
         intent=re.sub(narrow,'',statement)
         denied=re.search(r'(?:只|仅|先)(?:给|作|做)?预览|(?:不[要用可能得再许]?|禁止|勿)(?:写入|入库|保存|收录|提交|导入|进算法|进库|录入)|举例|假如|比如|\b(?:do not|don.t|never) (?:save|store|submit|import)|preview only',intent,re.I)
         direct=trigger in intent or re.search(r'进算法|进库|入库|送审|存进|存入|记入|写入|收录|保存|入算法|补进|加入|导入|挂回|添加到|录入|补充到|更新.*(?:算法能手|比较表)|\b(?:save|store|submit|import|record|add|append)\b',intent,re.I)
+        if deferred:
+            # Quoted examples and descriptions of a future trigger aren't requests.
+            live=re.sub(r'「[^」]*」|“[^”]*”|【[^】]*】|"[^"]*"','',intent).strip()
+            action=(r'(?:入库|进算法|进库|送审|存进|存入|记入|写入|收录|保存|入算法|补进|加入算法|导入|挂回|添加到|录入|补充到|'
+                    r'更新.*(?:算法能手|比较表)|\b(?:save|store|submit|import|record|add|append)\b)')
+            meta=re.search(
+                r'等我|当我|如果|(?:以后|下次|到时|等到).{0,14}(?:再|说)|口令|例句|例子|示例|演示|转述|引用|假设|'
+                r'[?？]|吗[。！! ]*$|是否|怎么|如何|能否|可不可以|能不能|有没有|为什么|什么时候|'
+                r'不\s*'+action+r'|(?:不(?:要|用|必|许|需|能|可|再|想|允许|准|得)|(?<![区分差识类特])别|禁止|取消|无需|暂缓|勿|停止)[^，。；\n]*'+action+
+                r'|(?:回顾|查询|查看|检查|复核|核实|看看|列出|(?:上次|之前|刚才|昨天)(?:我|你)?(?:说|让|要求))[^，。；\n]*'+action+
+                r'|已经?'+action+r'|'+action+r'(?:过|了[。！! ]*$)|(?:入库|送审|导入|收录)(?:记录|历史|状态)|'
+                r"\b(?:example|if i|do not|don't|never|did|how|whether|already|cancel)\b",live,re.I)
+            direct=not meta and (trigger in live or re.search(action,live,re.I))
         if not direct or denied:
             raise ValueError('请仅在用户主动要求收录时提交，附本次用户原话。')
         if len(wanted)>1 and not a.get('topics'):
@@ -948,6 +1068,10 @@ def bridge(method, arguments, token, kind='mcp', manifest_id=None):
         skip_files=bool(re.search(narrow,statement))
         body=dict(instruction=statement,draft=parse(a.get('draft')),topics=wanted,auto=a.get('auto',True) is True,
                   onlyCompare=only_compare,skipFiles=skip_files)
+        if deferred:
+            if has_target(body['draft']):
+                raise ValueError('请从草稿中移除预选目标。已有或新建目标由用户在本机选择。')
+            body['deferred']=True
         signature=h(json.dumps(body,ensure_ascii=False,sort_keys=True))
         prior=existing_proposal(c,g,req,signature)
         if prior:return prior
@@ -969,6 +1093,9 @@ def bridge(method, arguments, token, kind='mcp', manifest_id=None):
             S.notify('AI 助手 · '+g['name']+' 有一批内容待审，打开「对话导入」核对。')
         c.execute('INSERT INTO requests VALUES(?,?,?,?,?,?,?,?,?)',(record_id,g['id'],req,signature,
                   '' if code else dump(body),result,now(),dump(res) if res else '',g['name']))
+        if deferred:
+            return dict(request_id=req,status='pending',deferred=True,receipt=None,
+                        message='已直连送审，尚未入库。请在算法能手 → 对话导入 → 待审中选择已有或新建目标，再预览并确认。')
         return dict(request_id=req,status=result,receipt=res,
                     message='按本机一次性授权完成。' if code else '尚未写入。请在算法能手 → 对话导入 → 待审中确认，再查 receipt。')
 
@@ -993,9 +1120,30 @@ TOOLS=[tool('topics','列出当前授权目标。'),
        tool('receipt','查本次送审结果。只有 approved 和 changed 为真才已写入。','request_id','request_id')]
 
 
-def stdio(plugin=False):
+DEFERRED_RULES=('本连接只允许按批送审，覆盖预设中有关预先选择目标和直接提交的步骤。'
+                '仅当用户在本轮主动明确要求入库时才调用 propose。普通讨论、转述、举例、只要预览时都不送审。'
+                '无需提前建目标或读取研究库。省略 topics、topic、newTopic 和 code，节点使用临时 key。'
+                '提交后告知用户到算法能手的「对话导入 → 待审」选择已有目标或填写新目标名，再预览并确认。'
+                'pending 仅表示收到待审稿，只有 receipt 为 approved 且 changed 为真才代表已入库。')
+REVIEW_TOOLS=[tool('topics','检查每批送审直连状态。出于隐私考虑，不列出研究目标。'),
+              next(t for t in TOOLS if t['name']=='instructions'),
+              tool('propose','用户本轮明确要求总结这个进算法或入库时，先读取 instructions，再将结构化草稿送审。'
+                   '无需预建或传入目标。由用户在本机选择或新建目标并确认。重试使用同一 request_id。',
+                   'instruction request_id draft auto','instruction request_id draft'),
+              next(t for t in TOOLS if t['name']=='receipt')]
+
+
+def stdio(plugin=False, codex=False):
     """One JSON object per line. plugin is a single declarative RPC request."""
     S.init()
+    token=os.environ.get('ALGORITHM_ACE_KEY','')
+    restricted=codex
+    if not plugin:
+        with local() as c:
+            if codex:token=codex_key(c)
+            if not token and codex:raise ValueError('Codex 本机授权不存在或已撤销。')
+            row=c.execute("SELECT * FROM auth WHERE digest=? AND kind='mcp'", (h(token),)).fetchone()
+            restricted=codex or bool(row and per_batch(row))
     while True:
         raw=sys.stdin.buffer.readline(LIMIT*2+1)
         if not raw:break
@@ -1013,12 +1161,12 @@ def stdio(plugin=False):
                 if method=='initialize':
                     out=dict(protocolVersion=params.get('protocolVersion','2024-11-05'),capabilities={'tools':{}},
                              serverInfo=dict(name='algorithm-ace',version=S.VERSION),
-                             instructions='在用户本轮明确要求「总结这个进算法」或保存至算法能手时调用 instructions，再准备结构化提案。普通回答结束时不入库。')
-                elif method=='tools/list':out={'tools':TOOLS}
+                             instructions=DEFERRED_RULES if restricted else '在用户本轮明确要求「总结这个进算法」或保存至算法能手时调用 instructions，再准备结构化提案。普通回答结束时不入库。')
+                elif method=='tools/list':out={'tools':REVIEW_TOOLS if restricted else TOOLS}
                 elif method=='ping':out={}
                 elif method=='tools/call':
                     try:
-                        data=bridge(params.get('name',''),params.get('arguments') or {},os.environ.get('ALGORITHM_ACE_KEY',''))
+                        data=bridge(params.get('name',''),params.get('arguments') or {},token)
                         out=dict(content=[dict(type='text',text=dump(data))])
                     except Exception as e:
                         out=dict(isError=True,content=[dict(type='text',text=str(e) if isinstance(e,ValueError) else '操作未完成，请检查权限与请求格式。')])

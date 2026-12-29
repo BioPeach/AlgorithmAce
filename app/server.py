@@ -173,6 +173,8 @@ def main():
         S.validate(json.loads((S.ROOT/'Docs'/'Example.json').read_text('utf8')))
         return
     S.init()
+    if '--link-codex' in sys.argv:return assistant.link_codex()
+    if '--codex-mcp' in sys.argv:return assistant.stdio(codex=True)
     if '--mcp' in sys.argv or '--plugin' in sys.argv:return assistant.stdio('--plugin' in sys.argv)
     S.backup(True)
     srv=ThreadingHTTPServer(('127.0.0.1',0),Handler)

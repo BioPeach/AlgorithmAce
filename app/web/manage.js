@@ -191,7 +191,7 @@ A.config=async (section='appearance')=>{
  if(k==='aiTest'){feedback('测试中…');feedback(await A.ai('仅返回 OK','连接测试'))}
  if(k==='chooseDir'){let p=await api('choose',{folder:true});if(p)from(c,'root').value=p}
  if(k==='reader')await configure('literature',{root:v('root'),clear:yn('clear')},{literature:v('key')})
- if(k==='manifest')A.download('LiteratureKing.json',JSON.stringify({api:1,id:'algorithm.ace',name:'算法能手 · 关联现有条目',permissions:['library.search','paper.metadata']}))
+ if(k==='manifest')A.download('LiteratureKing.json',JSON.stringify({api:1,id:'algorithm.ace',name:'算法能手（关联现有条目）',permissions:['library.search','paper.metadata']},null,2)+'\n','application/json')
  if(k==='king')await api('king')
  if(k==='pair'&&await confirm('请确认已关闭文献大王。'+(lit.active?'移除本机联动脚本？':'允许备份阅读界面并安装跳转脚本？'))){await api('pair',{root:v('root'),on:!lit.active});go('settings',section)}
  if(k==='mobile'){await api('mobile.start',{ip:v('ip'),topics:ids(r),write:yn('write')});go('settings','phone')}

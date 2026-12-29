@@ -1,7 +1,23 @@
 'use strict';
 // Start an independent, empty, packaged instance for each UI suite.
-const {spawn}=require('node:child_process'),fs=require('node:fs'),os=require('node:os'),path=require('node:path')
+const {spawn,spawnSync}=require('node:child_process'),fs=require('node:fs'),os=require('node:os'),path=require('node:path')
 const {once}=require('node:events'),readline=require('node:readline')
+// Only this runner can start the fixture MCP, using its own executable and fresh AN_HOME.
+function queueFixture(exe,env,{key,draft}){
+ const calls=[
+  {method:'initialize'},
+  {method:'tools/call',params:{name:'instructions',arguments:{}}},
+  {method:'tools/call',params:{name:'propose',arguments:{instruction:'总结这个进算法',request_id:'fixture-review',draft}}}
+ ]
+ const input=calls.map((rpc,i)=>JSON.stringify({jsonrpc:'2.0',id:i+1,...rpc})).join('\n')+'\n'
+ const result=spawnSync(exe,['--mcp'],{env:{...env,ALGORITHM_ACE_KEY:key},input,encoding:'utf8',windowsHide:true,timeout:20000})
+ if(result.status!==0)return false
+ try{
+  const replies=result.stdout.trim().split(/\r?\n/).map(line=>JSON.parse(line))
+  const payload=i=>JSON.parse(replies[i].result.content[0].text)
+  return replies.length===3&&!!replies[0].result&&payload(1).deferred===true&&payload(2).status==='pending'
+ }catch{return false}
+}
 async function run(file){
  const home=fs.mkdtempSync(path.join(os.tmpdir(),'ace-desktop-'))
  const env={...process.env,AN_HOME:home}
@@ -11,7 +27,10 @@ async function run(file){
  const io=readline.createInterface({input:service.stdout})
  const [url]=await Promise.race([once(io,'line'),once(service,'exit').then(()=>{throw Error('Service stopped')})])
  if(!/^http:\/\/127\.0\.0\.1:\d+\/#[A-Za-z0-9_-]+$/.test(url))throw Error('Local startup failed')
- const test=spawn(process.execPath,[path.join(__dirname,file+'.cjs')],{env:{...env,AN_TEST_URL:url},stdio:'inherit',windowsHide:true})
+ const review=file==='assist-ui'
+ const test=spawn(process.execPath,[path.join(__dirname,file+'.cjs'),...(review?['--desktop-fixture']:[])],
+  {env:{...env,AN_TEST_URL:url},stdio:review?['inherit','inherit','inherit','ipc']:'inherit',windowsHide:true})
+ if(review)test.once('message',fixture=>test.send(queueFixture(exe,env,fixture)))
  if((await once(test,'exit'))[0]!==0)throw Error(file+' failed')
  console.log(file+' passed')
  }finally{
