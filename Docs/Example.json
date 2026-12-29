@@ -1,0 +1,1931 @@
+{
+  "topics": [
+    {
+      "id": "demo-main",
+      "name": "注释记录核对",
+      "aliases": "注释版本 变更追踪",
+      "desc": "同一条目的两个版本是否等价？跟踪改名、拆分与合并。",
+      "pinned": true,
+      "created": "2025-01-01",
+      "modified": "2025-09-26"
+    },
+    {
+      "id": "demo-dedup",
+      "name": "重复条目识别",
+      "aliases": "去重 映射冲突",
+      "desc": "区分同名异物与异名同物，核查跨库重复及误合并。",
+      "created": "2025-01-01",
+      "modified": "2025-09-26"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "demo-A1",
+      "name": "A1 同名初筛",
+      "team": "甲组",
+      "family": "别名法",
+      "version": "A1",
+      "topics": [
+        "demo-main"
+      ],
+      "kind": "算法版本",
+      "aliases": "同名初筛",
+      "input": "新旧注释表及来源清单",
+      "logic": "按规范名精确匹配，输出同名记录对。",
+      "output": "候选记录对和待核项",
+      "baseline": "",
+      "change": "建立同名基线",
+      "limitations": "同名条目可能来自不同命名空间",
+      "effects": "建立同名基线",
+      "conditions": "同一冻结版本",
+      "metrics": "78 / 100 对",
+      "dataset": "核对集 R · 按对",
+      "preprint": "2023-03",
+      "gitDate": "2023-01-12",
+      "published": "2023-05",
+      "summary": "建立同名基线",
+      "custom": {
+        "核验批次": "演示-09",
+        "样本口径": "记录对"
+      },
+      "comments": [],
+      "notes": [
+        {
+          "id": "demo-A1-n",
+          "text": "按规范名精确匹配，输出同名记录对。 复核时注意同名条目可能来自不同命名空间。",
+          "source": "虚构案例 · A1 附表",
+          "at": "2025-09-26T10:00:00Z",
+          "author": "演示笔记",
+          "topic": ""
+        }
+      ],
+      "refs": [],
+      "issues": [],
+      "updates": [],
+      "files": [],
+      "repos": [],
+      "evidence": "虚构案例 · A1 附表（演示数据，包括所有日期与数值）",
+      "created": "2025-09-26T10:00:00Z",
+      "modified": "2025-09-26T10:00:00Z",
+      "color": "#6545c5",
+      "locked": false
+    },
+    {
+      "id": "demo-A2",
+      "name": "A2 别名归并",
+      "team": "甲组",
+      "family": "别名法",
+      "version": "A2",
+      "topics": [
+        "demo-main"
+      ],
+      "kind": "算法版本",
+      "aliases": "别名归并",
+      "input": "新旧注释表及来源清单",
+      "logic": "把历史别名展开到主名，再汇总候选。",
+      "output": "候选记录对和待核项",
+      "baseline": "A1",
+      "change": "识别改名后的记录",
+      "limitations": "一条旧名可能对应多项",
+      "effects": "识别改名后的记录",
+      "conditions": "同一冻结版本",
+      "metrics": "87 / 100 对",
+      "dataset": "核对集 R · 按对",
+      "preprint": "2023-09",
+      "gitDate": "2023-08-08",
+      "published": "2024-02",
+      "summary": "识别改名后的记录",
+      "custom": {
+        "核验批次": "演示-09",
+        "样本口径": "记录对"
+      },
+      "comments": [
+        {
+          "id": "demo-A2-c",
+          "text": "同名异源会误合并",
+          "author": "示例作者",
+          "at": "2025-09-26T10:00:00Z",
+          "topic": "",
+          "severity": "严重",
+          "pinned": true,
+          "source": "虚构案例 · A2 附表",
+          "status": "待复核"
+        }
+      ],
+      "notes": [
+        {
+          "id": "demo-A2-n",
+          "text": "虚构原始片段 R07 和 R09 的旧名都是 Lumen。前者由目录甲发布，后者来自目录乙。丙组的白名单隔离了这两条记录，但没有改变 A2 源码。复核 A3 时单列缺失来源的记录。",
+          "source": "虚构案例 · A2 附表",
+          "at": "2025-09-26T10:00:00Z",
+          "author": "演示笔记",
+          "topic": ""
+        }
+      ],
+      "refs": [],
+      "issues": [
+        {
+          "id": "demo-issue",
+          "name": "跨来源的旧名碰撞",
+          "scope": "A2 的异源同名对",
+          "fix": "丙组 C2 在应用中增加例外表。甲组 A3 改用来源约束。",
+          "upstream": "未证实合入 C2",
+          "validation": "仅复核 2 例，C3 有反例",
+          "evidence": "虚构案例 · A2 附表",
+          "status": "待复核"
+        }
+      ],
+      "updates": [],
+      "files": [],
+      "repos": [],
+      "evidence": "虚构案例 · A2 附表（演示数据，包括所有日期与数值）",
+      "created": "2025-09-26T10:00:00Z",
+      "modified": "2025-09-26T10:00:00Z",
+      "color": "#6545c5",
+      "locked": false
+    },
+    {
+      "id": "demo-A3",
+      "name": "A3 来源约束",
+      "team": "甲组",
+      "family": "别名法",
+      "version": "A3",
+      "topics": [
+        "demo-main"
+      ],
+      "kind": "算法版本",
+      "aliases": "来源约束",
+      "input": "新旧注释表及来源清单",
+      "logic": "比较来源库与发行版，拒绝直接合并同名异源项。",
+      "output": "候选记录对和待核项",
+      "baseline": "A2",
+      "change": "加入来源限定",
+      "limitations": "旧记录缺少来源",
+      "effects": "加入来源限定",
+      "conditions": "同一冻结版本",
+      "metrics": "91 / 100 对",
+      "dataset": "核对集 R · 按对",
+      "preprint": "2024-07",
+      "gitDate": "2024-05-09",
+      "published": "",
+      "summary": "加入来源限定",
+      "custom": {
+        "核验批次": "演示-09",
+        "样本口径": "记录对"
+      },
+      "comments": [],
+      "notes": [
+        {
+          "id": "demo-A3-n",
+          "text": "比较来源库与发行版，拒绝直接合并同名异源项。 复核时注意旧记录缺少来源。",
+          "source": "虚构案例 · A3 附表",
+          "at": "2025-09-26T10:00:00Z",
+          "author": "演示笔记",
+          "topic": ""
+        }
+      ],
+      "refs": [],
+      "issues": [],
+      "updates": [],
+      "files": [],
+      "repos": [],
+      "evidence": "虚构案例 · A3 附表（演示数据，包括所有日期与数值）",
+      "created": "2025-09-26T10:00:00Z",
+      "modified": "2025-09-26T10:00:00Z",
+      "color": "#6545c5",
+      "locked": false
+    },
+    {
+      "id": "demo-A4",
+      "name": "A4 冲突队列",
+      "team": "甲组",
+      "family": "别名法",
+      "version": "A4",
+      "topics": [
+        "demo-main"
+      ],
+      "kind": "算法版本",
+      "aliases": "冲突队列",
+      "input": "新旧注释表及来源清单",
+      "logic": "遇到多对一时输出复核清单并保留原始标识。",
+      "output": "候选记录对和待核项",
+      "baseline": "A3",
+      "change": "让歧义项单独排队",
+      "limitations": "人审成本还未评估",
+      "effects": "让歧义项单独排队",
+      "conditions": "同一冻结版本",
+      "metrics": "",
+      "dataset": "",
+      "preprint": "",
+      "gitDate": "2025-09-24",
+      "published": "",
+      "summary": "让歧义项单独排队",
+      "custom": {
+        "核验批次": "演示-09",
+        "样本口径": "记录对"
+      },
+      "comments": [
+        {
+          "id": "demo-A4-c",
+          "text": "仅代码，尚未验证",
+          "author": "示例作者",
+          "at": "2025-09-26T10:00:00Z",
+          "topic": "",
+          "severity": "提醒",
+          "pinned": true,
+          "source": "虚构案例 · A4 附表",
+          "status": "待复核"
+        }
+      ],
+      "notes": [
+        {
+          "id": "demo-A4-n",
+          "text": "遇到多对一时输出复核清单并保留原始标识。 复核时注意人审成本还未评估。",
+          "source": "虚构案例 · A4 附表",
+          "at": "2025-09-26T10:00:00Z",
+          "author": "演示笔记",
+          "topic": ""
+        }
+      ],
+      "refs": [],
+      "issues": [],
+      "updates": [
+        {
+          "id": "demo-up",
+          "text": "检测到复核队列功能，未见正式评估。",
+          "author": "演示作者",
+          "source": "虚构案例 · A4 附表",
+          "at": "2025-09-26T10:00:00Z"
+        }
+      ],
+      "files": [],
+      "repos": [],
+      "evidence": "虚构案例 · A4 附表（演示数据，包括所有日期与数值）",
+      "created": "2025-09-26T10:00:00Z",
+      "modified": "2025-09-26T10:00:00Z",
+      "color": "#6545c5",
+      "locked": false
+    },
+    {
+      "id": "demo-B1",
+      "name": "B1 稳定编号",
+      "team": "乙组",
+      "family": "编号法",
+      "version": "B1",
+      "topics": [
+        "demo-main"
+      ],
+      "kind": "算法版本",
+      "aliases": "稳定编号",
+      "input": "新旧注释表及来源清单",
+      "logic": "用发行版内唯一编号连接旧记录。",
+      "output": "候选记录对和待核项",
+      "baseline": "",
+      "change": "绕开名称变化",
+      "limitations": "跨库编号可能重复",
+      "effects": "绕开名称变化",
+      "conditions": "同一冻结版本",
+      "metrics": "82 / 100 对",
+      "dataset": "核对集 R · 按对",
+      "preprint": "2023-10",
+      "gitDate": "2023-07",
+      "published": "2024-03",
+      "summary": "绕开名称变化",
+      "custom": {
+        "核验批次": "演示-09",
+        "样本口径": "记录对"
+      },
+      "comments": [],
+      "notes": [
+        {
+          "id": "demo-B1-n",
+          "text": "用发行版内唯一编号连接旧记录。 复核时注意跨库编号可能重复。",
+          "source": "虚构案例 · B1 附表",
+          "at": "2025-09-26T10:00:00Z",
+          "author": "演示笔记",
+          "topic": ""
+        }
+      ],
+      "refs": [],
+      "issues": [],
+      "updates": [],
+      "files": [],
+      "repos": [],
+      "evidence": "虚构案例 · B1 附表（演示数据，包括所有日期与数值）",
+      "created": "2025-09-26T10:00:00Z",
+      "modified": "2025-09-26T10:00:00Z",
+      "color": "#007e9b",
+      "locked": false
+    },
+    {
+      "id": "demo-B2",
+      "name": "B2 拆分追踪",
+      "team": "乙组",
+      "family": "编号法",
+      "version": "B2",
+      "topics": [
+        "demo-main"
+      ],
+      "kind": "算法版本",
+      "aliases": "拆分追踪",
+      "input": "50 个拆分组与编号表",
+      "logic": "查询历史编号关系表，保留一对多映射。",
+      "output": "按组输出一对多映射",
+      "baseline": "B1",
+      "change": "拆分不丢失分支",
+      "limitations": "关系表覆盖不完整",
+      "effects": "拆分不丢失分支",
+      "conditions": "已有稳定编号关系",
+      "metrics": "46 / 50 组",
+      "dataset": "拆分集 S · 按组",
+      "preprint": "2024-05",
+      "gitDate": "2024-03-10",
+      "published": "2024-12",
+      "summary": "拆分不丢失分支",
+      "custom": {
+        "核验批次": "演示-09",
+        "样本口径": "拆分组"
+      },
+      "comments": [
+        {
+          "id": "demo-B2-c",
+          "text": "按组统计，不能直接排名",
+          "author": "示例作者",
+          "at": "2025-09-26T10:00:00Z",
+          "topic": "",
+          "severity": "提醒",
+          "pinned": true,
+          "source": "虚构案例 · B2 附表",
+          "status": "待复核"
+        }
+      ],
+      "notes": [
+        {
+          "id": "demo-B2-n",
+          "text": "查询历史编号关系表，保留一对多映射。 复核时注意关系表覆盖不完整。",
+          "source": "虚构案例 · B2 附表",
+          "at": "2025-09-26T10:00:00Z",
+          "author": "演示笔记",
+          "topic": ""
+        }
+      ],
+      "refs": [],
+      "issues": [],
+      "updates": [],
+      "files": [],
+      "repos": [],
+      "evidence": "虚构案例 · B2 附表（演示数据，包括所有日期与数值）",
+      "created": "2025-09-26T10:00:00Z",
+      "modified": "2025-09-26T10:00:00Z",
+      "color": "#007e9b",
+      "locked": false
+    },
+    {
+      "id": "demo-B3",
+      "name": "B3 双向核查",
+      "team": "乙组",
+      "family": "编号法",
+      "version": "B3",
+      "topics": [
+        "demo-main"
+      ],
+      "kind": "算法版本",
+      "aliases": "双向核查",
+      "input": "新旧注释表及来源清单",
+      "logic": "正向匹配后反查原编号，将无法回溯的条目退回。",
+      "output": "候选记录对和待核项",
+      "baseline": "B2",
+      "change": "显式标注不可逆项",
+      "limitations": "缺旧版索引时无结论",
+      "effects": "显式标注不可逆项",
+      "conditions": "同一冻结版本",
+      "metrics": "",
+      "dataset": "",
+      "preprint": "2025-06",
+      "gitDate": "2025-02",
+      "published": "",
+      "summary": "显式标注不可逆项",
+      "custom": {
+        "核验批次": "演示-09",
+        "样本口径": "记录对"
+      },
+      "comments": [],
+      "notes": [
+        {
+          "id": "demo-B3-n",
+          "text": "正向匹配后反查原编号，将无法回溯的条目退回。 复核时注意缺旧版索引时无结论。",
+          "source": "虚构案例 · B3 附表",
+          "at": "2025-09-26T10:00:00Z",
+          "author": "演示笔记",
+          "topic": ""
+        }
+      ],
+      "refs": [],
+      "issues": [],
+      "updates": [],
+      "files": [],
+      "repos": [],
+      "evidence": "虚构案例 · B3 附表（演示数据，包括所有日期与数值）",
+      "created": "2025-09-26T10:00:00Z",
+      "modified": "2025-09-26T10:00:00Z",
+      "color": "#007e9b",
+      "locked": false
+    },
+    {
+      "id": "demo-C1",
+      "name": "C1 同名反例",
+      "team": "丙组",
+      "family": "应用审计",
+      "version": "C1",
+      "topics": [
+        "demo-main",
+        "demo-dedup"
+      ],
+      "kind": "报告缺陷",
+      "aliases": "同名反例",
+      "input": "新旧注释表及来源清单",
+      "logic": "应用附录复核旧名，发现两个来源共用一个相同别名。",
+      "output": "候选记录对和待核项",
+      "baseline": "",
+      "change": "报告 A2 歧义",
+      "limitations": "只有两个样例",
+      "effects": "报告 A2 歧义",
+      "conditions": "同一冻结版本",
+      "metrics": "",
+      "dataset": "",
+      "preprint": "",
+      "gitDate": "",
+      "published": "2024-04",
+      "summary": "报告 A2 歧义",
+      "custom": {
+        "核验批次": "演示-09",
+        "样本口径": "记录对"
+      },
+      "comments": [],
+      "notes": [
+        {
+          "id": "demo-C1-n",
+          "text": "应用附录复核旧名，发现两个来源共用一个相同别名。 复核时注意只有两个样例。",
+          "source": "虚构案例 · C1 附表",
+          "at": "2025-09-26T10:00:00Z",
+          "author": "演示笔记",
+          "topic": ""
+        }
+      ],
+      "refs": [
+        {
+          "id": "demo-C1-ref",
+          "title": "虚构应用报告 · 注释条目复核 C1",
+          "doi": "",
+          "paperId": "",
+          "role": "示例证据",
+          "place": "附表",
+          "page": "6",
+          "topic": ""
+        }
+      ],
+      "issues": [],
+      "updates": [],
+      "files": [],
+      "repos": [],
+      "evidence": "虚构案例 · C1 附表（演示数据，包括所有日期与数值）",
+      "created": "2025-09-26T10:00:00Z",
+      "modified": "2025-09-26T10:00:00Z",
+      "color": "#b56719",
+      "locked": false
+    },
+    {
+      "id": "demo-C2",
+      "name": "C2 局部白名单",
+      "team": "丙组",
+      "family": "应用审计",
+      "version": "C2",
+      "topics": [
+        "demo-main",
+        "demo-dedup"
+      ],
+      "kind": "应用内补救",
+      "aliases": "局部白名单",
+      "input": "新旧注释表及来源清单",
+      "logic": "在应用报告的方法小节增加例外表，歧义项先隔离。",
+      "output": "候选记录对和待核项",
+      "baseline": "C1",
+      "change": "补救 A2 的误合并",
+      "limitations": "仅验证两个争议样例",
+      "effects": "补救 A2 的误合并",
+      "conditions": "同一冻结版本",
+      "metrics": "2 / 2 例",
+      "dataset": "争议集 P · 按例",
+      "preprint": "",
+      "gitDate": "",
+      "published": "2024-04",
+      "summary": "补救 A2 的误合并",
+      "custom": {
+        "核验批次": "演示-09",
+        "样本口径": "记录对"
+      },
+      "comments": [
+        {
+          "id": "demo-C2-c",
+          "text": "局部修补 · 未合入",
+          "author": "示例作者",
+          "at": "2025-09-26T10:00:00Z",
+          "topic": "",
+          "severity": "提醒",
+          "pinned": true,
+          "source": "虚构案例 · C2 附表",
+          "status": "待复核"
+        }
+      ],
+      "notes": [
+        {
+          "id": "demo-C2-n",
+          "text": "在应用报告的方法小节增加例外表，歧义项先隔离。 复核时注意仅验证两个争议样例。",
+          "source": "虚构案例 · C2 附表",
+          "at": "2025-09-26T10:00:00Z",
+          "author": "演示笔记",
+          "topic": ""
+        }
+      ],
+      "refs": [
+        {
+          "id": "demo-C2-ref",
+          "title": "虚构应用报告 · 注释条目复核 C2",
+          "doi": "",
+          "paperId": "",
+          "role": "示例证据",
+          "place": "Methods §2.3",
+          "page": "6",
+          "topic": ""
+        }
+      ],
+      "issues": [],
+      "updates": [],
+      "files": [],
+      "repos": [],
+      "evidence": "虚构案例 · C2 附表（演示数据，包括所有日期与数值）",
+      "created": "2025-09-26T10:00:00Z",
+      "modified": "2025-09-26T10:00:00Z",
+      "color": "#b56719",
+      "locked": false
+    },
+    {
+      "id": "demo-C3",
+      "name": "C3 复核边界",
+      "team": "丙组",
+      "family": "应用审计",
+      "version": "C3",
+      "topics": [
+        "demo-main",
+        "demo-dedup"
+      ],
+      "kind": "反例",
+      "aliases": "复核边界",
+      "input": "新旧注释表及来源清单",
+      "logic": "在新发行版上复核例外表，找到未覆盖的新名称。",
+      "output": "候选记录对和待核项",
+      "baseline": "C2",
+      "change": "说明白名单的失效边界",
+      "limitations": "没有评估其他来源",
+      "effects": "说明白名单的失效边界",
+      "conditions": "同一冻结版本",
+      "metrics": "",
+      "dataset": "",
+      "preprint": "2025-03",
+      "gitDate": "",
+      "published": "",
+      "summary": "说明白名单的失效边界",
+      "custom": {
+        "核验批次": "演示-09",
+        "样本口径": "记录对"
+      },
+      "comments": [],
+      "notes": [
+        {
+          "id": "demo-C3-n",
+          "text": "在新发行版上复核例外表，找到未覆盖的新名称。 复核时注意没有评估其他来源。",
+          "source": "虚构案例 · C3 附表",
+          "at": "2025-09-26T10:00:00Z",
+          "author": "演示笔记",
+          "topic": ""
+        }
+      ],
+      "refs": [
+        {
+          "id": "demo-C3-ref",
+          "title": "虚构应用报告 · 注释条目复核 C3",
+          "doi": "",
+          "paperId": "",
+          "role": "示例证据",
+          "place": "附表",
+          "page": "6",
+          "topic": ""
+        }
+      ],
+      "issues": [],
+      "updates": [],
+      "files": [],
+      "repos": [],
+      "evidence": "虚构案例 · C3 附表（演示数据，包括所有日期与数值）",
+      "created": "2025-09-26T10:00:00Z",
+      "modified": "2025-09-26T10:00:00Z",
+      "color": "#b56719",
+      "locked": false
+    },
+    {
+      "id": "demo-C4",
+      "name": "C4 独立复测",
+      "team": "丙组",
+      "family": "应用审计",
+      "version": "C4",
+      "topics": [
+        "demo-main",
+        "demo-dedup"
+      ],
+      "kind": "独立验证",
+      "aliases": "独立复测",
+      "input": "新旧注释表及来源清单",
+      "logic": "用冻结的来源表复测 A3，记录仍缺少来源的样本。",
+      "output": "候选记录对和待核项",
+      "baseline": "C3",
+      "change": "检验来源约束",
+      "limitations": "仅覆盖当前发行版",
+      "effects": "检验来源约束",
+      "conditions": "同一冻结版本",
+      "metrics": "",
+      "dataset": "",
+      "preprint": "",
+      "gitDate": "",
+      "published": "2025-08",
+      "summary": "检验来源约束",
+      "custom": {
+        "核验批次": "演示-09",
+        "样本口径": "记录对"
+      },
+      "comments": [],
+      "notes": [
+        {
+          "id": "demo-C4-n",
+          "text": "用冻结的来源表复测 A3，记录仍缺少来源的样本。 复核时注意仅覆盖当前发行版。",
+          "source": "虚构案例 · C4 附表",
+          "at": "2025-09-26T10:00:00Z",
+          "author": "演示笔记",
+          "topic": ""
+        }
+      ],
+      "refs": [
+        {
+          "id": "demo-C4-ref",
+          "title": "虚构应用报告 · 注释条目复核 C4",
+          "doi": "",
+          "paperId": "",
+          "role": "示例证据",
+          "place": "附表",
+          "page": "6",
+          "topic": ""
+        }
+      ],
+      "issues": [],
+      "updates": [],
+      "files": [],
+      "repos": [],
+      "evidence": "虚构案例 · C4 附表（演示数据，包括所有日期与数值）",
+      "created": "2025-09-26T10:00:00Z",
+      "modified": "2025-09-26T10:00:00Z",
+      "color": "#b56719",
+      "locked": false
+    },
+    {
+      "id": "demo-D1",
+      "name": "D1 逐行去重",
+      "team": "丁组",
+      "family": "行级去重",
+      "version": "D1",
+      "topics": [
+        "demo-dedup"
+      ],
+      "kind": "算法版本",
+      "aliases": "逐行去重",
+      "input": "新旧注释表及来源清单",
+      "logic": "按原始字段逐行比较，相同内容只保留首行。",
+      "output": "候选记录对和待核项",
+      "baseline": "",
+      "change": "建立重复记录基线",
+      "limitations": "空格差异仍被保留",
+      "effects": "建立重复记录基线",
+      "conditions": "同一冻结版本",
+      "metrics": "",
+      "dataset": "",
+      "preprint": "2023-04",
+      "gitDate": "2023-02",
+      "published": "2023-06",
+      "summary": "建立重复记录基线",
+      "custom": {
+        "核验批次": "演示-09",
+        "样本口径": "记录对"
+      },
+      "comments": [],
+      "notes": [
+        {
+          "id": "demo-D1-n",
+          "text": "按原始字段逐行比较，相同内容只保留首行。 复核时注意空格差异仍被保留。",
+          "source": "虚构案例 · D1 附表",
+          "at": "2025-09-26T10:00:00Z",
+          "author": "演示笔记",
+          "topic": ""
+        }
+      ],
+      "refs": [],
+      "issues": [],
+      "updates": [],
+      "files": [],
+      "repos": [],
+      "evidence": "虚构案例 · D1 附表（演示数据，包括所有日期与数值）",
+      "created": "2025-09-26T10:00:00Z",
+      "modified": "2025-09-26T10:00:00Z",
+      "color": "#197657",
+      "locked": false
+    },
+    {
+      "id": "demo-D2",
+      "name": "D2 字段规整",
+      "team": "丁组",
+      "family": "行级去重",
+      "version": "D2",
+      "topics": [
+        "demo-dedup"
+      ],
+      "kind": "算法版本",
+      "aliases": "字段规整",
+      "input": "新旧注释表及来源清单",
+      "logic": "统一空格和大小写，再按字段元组分组。",
+      "output": "候选记录对和待核项",
+      "baseline": "D1",
+      "change": "合并仅格式不同的条目",
+      "limitations": "大小写可能有含义",
+      "effects": "合并仅格式不同的条目",
+      "conditions": "同一冻结版本",
+      "metrics": "",
+      "dataset": "",
+      "preprint": "2024-01",
+      "gitDate": "2023-12",
+      "published": "2024-05",
+      "summary": "合并仅格式不同的条目",
+      "custom": {
+        "核验批次": "演示-09",
+        "样本口径": "记录对"
+      },
+      "comments": [
+        {
+          "id": "demo-D2-c",
+          "text": "大小写有歧义",
+          "author": "示例作者",
+          "at": "2025-09-26T10:00:00Z",
+          "topic": "",
+          "severity": "提醒",
+          "pinned": true,
+          "source": "虚构案例 · D2 附表",
+          "status": "待复核"
+        }
+      ],
+      "notes": [
+        {
+          "id": "demo-D2-n",
+          "text": "统一空格和大小写，再按字段元组分组。 复核时注意大小写可能有含义。",
+          "source": "虚构案例 · D2 附表",
+          "at": "2025-09-26T10:00:00Z",
+          "author": "演示笔记",
+          "topic": ""
+        }
+      ],
+      "refs": [],
+      "issues": [],
+      "updates": [],
+      "files": [],
+      "repos": [],
+      "evidence": "虚构案例 · D2 附表（演示数据，包括所有日期与数值）",
+      "created": "2025-09-26T10:00:00Z",
+      "modified": "2025-09-26T10:00:00Z",
+      "color": "#197657",
+      "locked": false
+    },
+    {
+      "id": "demo-D3",
+      "name": "D3 原文回溯",
+      "team": "丁组",
+      "family": "行级去重",
+      "version": "D3",
+      "topics": [
+        "demo-dedup"
+      ],
+      "kind": "算法版本",
+      "aliases": "原文回溯",
+      "input": "新旧注释表及来源清单",
+      "logic": "为每组记录保留原始行号与批次号。",
+      "output": "候选记录对和待核项",
+      "baseline": "D2",
+      "change": "重复项可追溯",
+      "limitations": "体积增大",
+      "effects": "重复项可追溯",
+      "conditions": "同一冻结版本",
+      "metrics": "",
+      "dataset": "",
+      "preprint": "",
+      "gitDate": "2024-08",
+      "published": "2025-04",
+      "summary": "重复项可追溯",
+      "custom": {
+        "核验批次": "演示-09",
+        "样本口径": "记录对"
+      },
+      "comments": [],
+      "notes": [
+        {
+          "id": "demo-D3-n",
+          "text": "为每组记录保留原始行号与批次号。 复核时注意体积增大。",
+          "source": "虚构案例 · D3 附表",
+          "at": "2025-09-26T10:00:00Z",
+          "author": "演示笔记",
+          "topic": ""
+        }
+      ],
+      "refs": [],
+      "issues": [],
+      "updates": [],
+      "files": [],
+      "repos": [],
+      "evidence": "虚构案例 · D3 附表（演示数据，包括所有日期与数值）",
+      "created": "2025-09-26T10:00:00Z",
+      "modified": "2025-09-26T10:00:00Z",
+      "color": "#197657",
+      "locked": false
+    },
+    {
+      "id": "demo-D4",
+      "name": "D4 增量比对",
+      "team": "丁组",
+      "family": "行级去重",
+      "version": "D4",
+      "topics": [
+        "demo-dedup"
+      ],
+      "kind": "算法版本",
+      "aliases": "增量比对",
+      "input": "新旧注释表及来源清单",
+      "logic": "仅检查发生变化的数据批次并回查索引。",
+      "output": "候选记录对和待核项",
+      "baseline": "D3",
+      "change": "免去全量扫描",
+      "limitations": "索引过期时需重建",
+      "effects": "免去全量扫描",
+      "conditions": "同一冻结版本",
+      "metrics": "",
+      "dataset": "",
+      "preprint": "",
+      "gitDate": "2025-09-20",
+      "published": "",
+      "summary": "免去全量扫描",
+      "custom": {
+        "核验批次": "演示-09",
+        "样本口径": "记录对"
+      },
+      "comments": [],
+      "notes": [
+        {
+          "id": "demo-D4-n",
+          "text": "仅检查发生变化的数据批次并回查索引。 复核时注意索引过期时需重建。",
+          "source": "虚构案例 · D4 附表",
+          "at": "2025-09-26T10:00:00Z",
+          "author": "演示笔记",
+          "topic": ""
+        }
+      ],
+      "refs": [],
+      "issues": [],
+      "updates": [],
+      "files": [],
+      "repos": [],
+      "evidence": "虚构案例 · D4 附表（演示数据，包括所有日期与数值）",
+      "created": "2025-09-26T10:00:00Z",
+      "modified": "2025-09-26T10:00:00Z",
+      "color": "#197657",
+      "locked": false
+    },
+    {
+      "id": "demo-E1",
+      "name": "E1 别名分组",
+      "team": "戊组",
+      "family": "分组法",
+      "version": "E1",
+      "topics": [
+        "demo-dedup"
+      ],
+      "kind": "算法版本",
+      "aliases": "别名分组",
+      "input": "新旧注释表及来源清单",
+      "logic": "按别名候选建组，每组输出共同证据。",
+      "output": "候选记录对和待核项",
+      "baseline": "",
+      "change": "提供另一条去重路线",
+      "limitations": "弱关联会跨组传播",
+      "effects": "提供另一条去重路线",
+      "conditions": "同一冻结版本",
+      "metrics": "",
+      "dataset": "",
+      "preprint": "",
+      "gitDate": "2024-02",
+      "published": "2024-10",
+      "summary": "提供另一条去重路线",
+      "custom": {
+        "核验批次": "演示-09",
+        "样本口径": "记录对"
+      },
+      "comments": [],
+      "notes": [
+        {
+          "id": "demo-E1-n",
+          "text": "按别名候选建组，每组输出共同证据。 复核时注意弱关联会跨组传播。",
+          "source": "虚构案例 · E1 附表",
+          "at": "2025-09-26T10:00:00Z",
+          "author": "演示笔记",
+          "topic": ""
+        }
+      ],
+      "refs": [],
+      "issues": [],
+      "updates": [],
+      "files": [],
+      "repos": [],
+      "evidence": "虚构案例 · E1 附表（演示数据，包括所有日期与数值）",
+      "created": "2025-09-26T10:00:00Z",
+      "modified": "2025-09-26T10:00:00Z",
+      "color": "#bb4279",
+      "locked": false
+    },
+    {
+      "id": "demo-E2",
+      "name": "E2 疑难分流",
+      "team": "戊组",
+      "family": "分组法",
+      "version": "E2",
+      "topics": [
+        "demo-dedup"
+      ],
+      "kind": "算法版本",
+      "aliases": "疑难分流",
+      "input": "新旧注释表及来源清单",
+      "logic": "同组若含多个来源，按来源分别送审。",
+      "output": "候选记录对和待核项",
+      "baseline": "E1",
+      "change": "不自动合并异源项",
+      "limitations": "依赖来源元数据",
+      "effects": "不自动合并异源项",
+      "conditions": "同一冻结版本",
+      "metrics": "",
+      "dataset": "",
+      "preprint": "2025-01",
+      "gitDate": "2024-12",
+      "published": "2025-05",
+      "summary": "不自动合并异源项",
+      "custom": {
+        "核验批次": "演示-09",
+        "样本口径": "记录对"
+      },
+      "comments": [],
+      "notes": [
+        {
+          "id": "demo-E2-n",
+          "text": "同组若含多个来源，按来源分别送审。 复核时注意依赖来源元数据。",
+          "source": "虚构案例 · E2 附表",
+          "at": "2025-09-26T10:00:00Z",
+          "author": "演示笔记",
+          "topic": ""
+        }
+      ],
+      "refs": [],
+      "issues": [],
+      "updates": [],
+      "files": [],
+      "repos": [],
+      "evidence": "虚构案例 · E2 附表（演示数据，包括所有日期与数值）",
+      "created": "2025-09-26T10:00:00Z",
+      "modified": "2025-09-26T10:00:00Z",
+      "color": "#bb4279",
+      "locked": false
+    },
+    {
+      "id": "demo-E3",
+      "name": "E3 合并复查",
+      "team": "戊组",
+      "family": "分组法",
+      "version": "E3",
+      "topics": [
+        "demo-dedup"
+      ],
+      "kind": "算法版本",
+      "aliases": "合并复查",
+      "input": "新旧注释表及来源清单",
+      "logic": "抽查合并组，逐条标记可逆性和证据。",
+      "output": "候选记录对和待核项",
+      "baseline": "E2",
+      "change": "保留逐组复查记录",
+      "limitations": "只做部分抽查",
+      "effects": "保留逐组复查记录",
+      "conditions": "同一冻结版本",
+      "metrics": "",
+      "dataset": "",
+      "preprint": "",
+      "gitDate": "2025-07",
+      "published": "",
+      "summary": "保留逐组复查记录",
+      "custom": {
+        "核验批次": "演示-09",
+        "样本口径": "记录对"
+      },
+      "comments": [
+        {
+          "id": "demo-E3-c",
+          "text": "抽查不代表全量",
+          "author": "示例作者",
+          "at": "2025-09-26T10:00:00Z",
+          "topic": "",
+          "severity": "提醒",
+          "pinned": true,
+          "source": "虚构案例 · E3 附表",
+          "status": "待复核"
+        }
+      ],
+      "notes": [
+        {
+          "id": "demo-E3-n",
+          "text": "抽查合并组，逐条标记可逆性和证据。 复核时注意只做部分抽查。",
+          "source": "虚构案例 · E3 附表",
+          "at": "2025-09-26T10:00:00Z",
+          "author": "演示笔记",
+          "topic": ""
+        }
+      ],
+      "refs": [],
+      "issues": [],
+      "updates": [],
+      "files": [],
+      "repos": [],
+      "evidence": "虚构案例 · E3 附表（演示数据，包括所有日期与数值）",
+      "created": "2025-09-26T10:00:00Z",
+      "modified": "2025-09-26T10:00:00Z",
+      "color": "#bb4279",
+      "locked": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "demo-A1",
+      "to": "demo-A2",
+      "type": "迭代",
+      "label": "识别改名后的记录",
+      "id": "demo-edge-0",
+      "evidence": "虚构报告附表",
+      "topic": ""
+    },
+    {
+      "from": "demo-A2",
+      "to": "demo-A3",
+      "type": "迭代",
+      "label": "加入来源限定",
+      "id": "demo-edge-1",
+      "evidence": "虚构报告附表",
+      "topic": ""
+    },
+    {
+      "from": "demo-A3",
+      "to": "demo-A4",
+      "type": "迭代",
+      "label": "让歧义项单独排队",
+      "id": "demo-edge-2",
+      "evidence": "虚构报告附表",
+      "topic": ""
+    },
+    {
+      "from": "demo-B1",
+      "to": "demo-B2",
+      "type": "迭代",
+      "label": "拆分不丢失分支",
+      "id": "demo-edge-3",
+      "evidence": "虚构报告附表",
+      "topic": ""
+    },
+    {
+      "from": "demo-B2",
+      "to": "demo-B3",
+      "type": "迭代",
+      "label": "显式标注不可逆项",
+      "id": "demo-edge-4",
+      "evidence": "虚构报告附表",
+      "topic": ""
+    },
+    {
+      "from": "demo-C1",
+      "to": "demo-C2",
+      "type": "提出补救",
+      "label": "补救 A2 的误合并",
+      "id": "demo-edge-5",
+      "evidence": "虚构报告附表",
+      "topic": ""
+    },
+    {
+      "from": "demo-C2",
+      "to": "demo-C3",
+      "type": "反驳",
+      "label": "说明白名单的失效边界",
+      "id": "demo-edge-6",
+      "evidence": "虚构报告附表",
+      "topic": ""
+    },
+    {
+      "from": "demo-C3",
+      "to": "demo-C4",
+      "type": "独立验证",
+      "label": "检验来源约束",
+      "id": "demo-edge-7",
+      "evidence": "虚构报告附表",
+      "topic": ""
+    },
+    {
+      "from": "demo-D1",
+      "to": "demo-D2",
+      "type": "迭代",
+      "label": "合并仅格式不同的条目",
+      "id": "demo-edge-8",
+      "evidence": "虚构报告附表",
+      "topic": ""
+    },
+    {
+      "from": "demo-D2",
+      "to": "demo-D3",
+      "type": "迭代",
+      "label": "重复项可追溯",
+      "id": "demo-edge-9",
+      "evidence": "虚构报告附表",
+      "topic": ""
+    },
+    {
+      "from": "demo-D3",
+      "to": "demo-D4",
+      "type": "迭代",
+      "label": "免去全量扫描",
+      "id": "demo-edge-10",
+      "evidence": "虚构报告附表",
+      "topic": ""
+    },
+    {
+      "from": "demo-E1",
+      "to": "demo-E2",
+      "type": "迭代",
+      "label": "不自动合并异源项",
+      "id": "demo-edge-11",
+      "evidence": "虚构报告附表",
+      "topic": ""
+    },
+    {
+      "from": "demo-E2",
+      "to": "demo-E3",
+      "type": "迭代",
+      "label": "保留逐组复查记录",
+      "id": "demo-edge-12",
+      "evidence": "虚构报告附表",
+      "topic": ""
+    },
+    {
+      "from": "demo-A2",
+      "to": "demo-C1",
+      "type": "报告问题",
+      "label": "发现同名冲突",
+      "id": "demo-edge-13",
+      "evidence": "虚构报告附表",
+      "topic": ""
+    },
+    {
+      "from": "demo-A2",
+      "to": "demo-C2",
+      "type": "提出补救",
+      "label": "应用级补救",
+      "id": "demo-edge-14",
+      "evidence": "虚构报告附表",
+      "topic": ""
+    },
+    {
+      "from": "demo-A3",
+      "to": "demo-C4",
+      "type": "独立验证",
+      "label": "独立复核",
+      "id": "demo-edge-15",
+      "evidence": "虚构报告附表",
+      "topic": ""
+    },
+    {
+      "from": "demo-C2",
+      "to": "demo-E2",
+      "type": "引用",
+      "label": "参考分流",
+      "id": "demo-edge-16",
+      "evidence": "虚构报告附表",
+      "topic": ""
+    },
+    {
+      "from": "demo-B2",
+      "to": "demo-E3",
+      "type": "对照",
+      "label": "按组对照",
+      "id": "demo-edge-17",
+      "evidence": "虚构报告附表",
+      "topic": ""
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "demo-table",
+      "name": "旧名冲突与拆分追踪",
+      "nodes": [
+        "demo-A1",
+        "demo-A2",
+        "demo-B2",
+        "demo-C2"
+      ],
+      "topics": [
+        "demo-main",
+        "demo-dedup"
+      ],
+      "baseline": "demo-A1",
+      "columns": [
+        {
+          "id": "demo-A1-col",
+          "node": "demo-A1",
+          "name": "A1 同名初筛",
+          "modified": "2025-09-26T10:00:00Z"
+        },
+        {
+          "id": "demo-A2-col",
+          "node": "demo-A2",
+          "name": "A2 别名归并",
+          "modified": "2025-09-26T10:00:00Z"
+        },
+        {
+          "id": "demo-B2-col",
+          "node": "demo-B2",
+          "name": "B2 拆分追踪",
+          "modified": "2025-09-26T10:00:00Z"
+        },
+        {
+          "id": "demo-C2-col",
+          "node": "demo-C2",
+          "name": "C2 局部白名单",
+          "modified": "2025-09-26T10:00:00Z"
+        }
+      ],
+      "rows": [
+        {
+          "id": "demo-row-0",
+          "name": "输入",
+          "key": "input",
+          "cells": [
+            {
+              "value": "新旧注释表及来源清单",
+              "author": "节点",
+              "source": "虚构案例 · A1 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "新旧注释表及来源清单",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "新旧注释表及来源清单",
+              "author": "节点",
+              "source": "虚构案例 · A2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "新旧注释表及来源清单",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "50 个拆分组与编号表",
+              "author": "节点",
+              "source": "虚构案例 · B2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "50 个拆分组与编号表",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "新旧注释表及来源清单",
+              "author": "节点",
+              "source": "虚构案例 · C2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "新旧注释表及来源清单",
+              "at": "2025-09-26T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "demo-row-1",
+          "name": "关键判断",
+          "key": "logic",
+          "cells": [
+            {
+              "value": "按规范名精确匹配，输出同名记录对。",
+              "author": "节点",
+              "source": "虚构案例 · A1 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "按规范名精确匹配，输出同名记录对。",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "把历史别名展开到主名，再汇总候选。",
+              "author": "节点",
+              "source": "虚构案例 · A2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "把历史别名展开到主名，再汇总候选。",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "查询历史编号关系表，保留一对多映射。",
+              "author": "节点",
+              "source": "虚构案例 · B2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "查询历史编号关系表，保留一对多映射。",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "在应用报告的方法小节增加例外表，歧义项先隔离。",
+              "author": "节点",
+              "source": "虚构案例 · C2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "在应用报告的方法小节增加例外表，歧义项先隔离。",
+              "at": "2025-09-26T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "demo-row-2",
+          "name": "输出单位",
+          "key": "output",
+          "cells": [
+            {
+              "value": "候选记录对和待核项",
+              "author": "节点",
+              "source": "虚构案例 · A1 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "候选记录对和待核项",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "候选记录对和待核项",
+              "author": "节点",
+              "source": "虚构案例 · A2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "候选记录对和待核项",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "按组输出一对多映射",
+              "author": "节点",
+              "source": "虚构案例 · B2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "按组输出一对多映射",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "候选记录对和待核项",
+              "author": "节点",
+              "source": "虚构案例 · C2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "候选记录对和待核项",
+              "at": "2025-09-26T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "demo-row-3",
+          "name": "主要变化",
+          "key": "change",
+          "cells": [
+            {
+              "value": "建立同名基线",
+              "author": "节点",
+              "source": "虚构案例 · A1 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "建立同名基线",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "识别改名后的记录",
+              "author": "节点",
+              "source": "虚构案例 · A2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "识别改名后的记录",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "拆分不丢失分支",
+              "author": "节点",
+              "source": "虚构案例 · B2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "拆分不丢失分支",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "补救 A2 的误合并",
+              "author": "节点",
+              "source": "虚构案例 · C2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "补救 A2 的误合并",
+              "at": "2025-09-26T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "demo-row-4",
+          "name": "条件",
+          "key": "conditions",
+          "cells": [
+            {
+              "value": "同一冻结版本",
+              "author": "节点",
+              "source": "虚构案例 · A1 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "同一冻结版本",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "同一冻结版本",
+              "author": "节点",
+              "source": "虚构案例 · A2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "同一冻结版本",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "已有稳定编号关系",
+              "author": "节点",
+              "source": "虚构案例 · B2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "已有稳定编号关系",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "同一冻结版本",
+              "author": "节点",
+              "source": "虚构案例 · C2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "同一冻结版本",
+              "at": "2025-09-26T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "demo-row-5",
+          "name": "参照集",
+          "key": "dataset",
+          "cells": [
+            {
+              "value": "核对集 R · 按对",
+              "author": "节点",
+              "source": "虚构案例 · A1 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "核对集 R · 按对",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "核对集 R · 按对",
+              "author": "节点",
+              "source": "虚构案例 · A2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "核对集 R · 按对",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "拆分集 S · 按组",
+              "author": "节点",
+              "source": "虚构案例 · B2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "拆分集 S · 按组",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "争议集 P · 按例",
+              "author": "节点",
+              "source": "虚构案例 · C2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "争议集 P · 按例",
+              "at": "2025-09-26T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "demo-row-6",
+          "name": "演示结果",
+          "key": "metrics",
+          "cells": [
+            {
+              "value": "78 / 100 对",
+              "author": "节点",
+              "source": "虚构案例 · A1 附表（演示数据，包括所有日期与数值）",
+              "locked": true,
+              "original": "78 / 100 对",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "87 / 100 对",
+              "author": "节点",
+              "source": "虚构案例 · A2 附表（演示数据，包括所有日期与数值）",
+              "locked": true,
+              "original": "87 / 100 对",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "46 / 50 组",
+              "author": "节点",
+              "source": "虚构案例 · B2 附表（演示数据，包括所有日期与数值）",
+              "locked": true,
+              "original": "46 / 50 组",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "2 / 2 例",
+              "author": "节点",
+              "source": "虚构案例 · C2 附表（演示数据，包括所有日期与数值）",
+              "locked": true,
+              "original": "2 / 2 例",
+              "at": "2025-09-26T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "demo-row-7",
+          "name": "局限",
+          "key": "limitations",
+          "cells": [
+            {
+              "value": "同名条目可能来自不同命名空间",
+              "author": "节点",
+              "source": "虚构案例 · A1 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "同名条目可能来自不同命名空间",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "一条旧名可能对应多项",
+              "author": "节点",
+              "source": "虚构案例 · A2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "一条旧名可能对应多项",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "关系表覆盖不完整",
+              "author": "节点",
+              "source": "虚构案例 · B2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "关系表覆盖不完整",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "仅验证两个争议样例",
+              "author": "节点",
+              "source": "虚构案例 · C2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "仅验证两个争议样例",
+              "at": "2025-09-26T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "demo-row-8",
+          "name": "上一版",
+          "key": "baseline",
+          "cells": [
+            {
+              "value": "",
+              "author": "节点",
+              "source": "虚构案例 · A1 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "A1",
+              "author": "节点",
+              "source": "虚构案例 · A2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "A1",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "B1",
+              "author": "节点",
+              "source": "虚构案例 · B2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "B1",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "C1",
+              "author": "节点",
+              "source": "虚构案例 · C2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "C1",
+              "at": "2025-09-26T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "demo-row-9",
+          "name": "记录类型",
+          "key": "kind",
+          "cells": [
+            {
+              "value": "算法版本",
+              "author": "节点",
+              "source": "虚构案例 · A1 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "算法版本",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "算法版本",
+              "author": "节点",
+              "source": "虚构案例 · A2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "算法版本",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "算法版本",
+              "author": "节点",
+              "source": "虚构案例 · B2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "算法版本",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "应用内补救",
+              "author": "节点",
+              "source": "虚构案例 · C2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "应用内补救",
+              "at": "2025-09-26T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "demo-row-10",
+          "name": "Git 上线",
+          "key": "gitDate",
+          "cells": [
+            {
+              "value": "2023-01-12",
+              "author": "节点",
+              "source": "虚构案例 · A1 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "2023-01-12",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "2023-08-08",
+              "author": "节点",
+              "source": "虚构案例 · A2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "2023-08-08",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "2024-03-10",
+              "author": "节点",
+              "source": "虚构案例 · B2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "2024-03-10",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "",
+              "author": "节点",
+              "source": "虚构案例 · C2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "",
+              "at": "2025-09-26T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "demo-row-11",
+          "name": "预印",
+          "key": "preprint",
+          "cells": [
+            {
+              "value": "2023-03",
+              "author": "节点",
+              "source": "虚构案例 · A1 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "2023-03",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "2023-09",
+              "author": "节点",
+              "source": "虚构案例 · A2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "2023-09",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "2024-05",
+              "author": "节点",
+              "source": "虚构案例 · B2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "2024-05",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "",
+              "author": "节点",
+              "source": "虚构案例 · C2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "",
+              "at": "2025-09-26T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "demo-row-12",
+          "name": "正式发表",
+          "key": "published",
+          "cells": [
+            {
+              "value": "2023-05",
+              "author": "节点",
+              "source": "虚构案例 · A1 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "2023-05",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "2024-02",
+              "author": "节点",
+              "source": "虚构案例 · A2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "2024-02",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "2024-12",
+              "author": "节点",
+              "source": "虚构案例 · B2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "2024-12",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "2024-04",
+              "author": "节点",
+              "source": "虚构案例 · C2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "2024-04",
+              "at": "2025-09-26T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "demo-row-13",
+          "name": "出处",
+          "key": "evidence",
+          "cells": [
+            {
+              "value": "虚构案例 · A1 附表（演示数据，包括所有日期与数值）",
+              "author": "节点",
+              "source": "虚构案例 · A1 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "虚构案例 · A1 附表（演示数据，包括所有日期与数值）",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "虚构案例 · A2 附表（演示数据，包括所有日期与数值）",
+              "author": "节点",
+              "source": "虚构案例 · A2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "虚构案例 · A2 附表（演示数据，包括所有日期与数值）",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "虚构案例 · B2 附表（演示数据，包括所有日期与数值）",
+              "author": "节点",
+              "source": "虚构案例 · B2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "虚构案例 · B2 附表（演示数据，包括所有日期与数值）",
+              "at": "2025-09-26T10:00:00Z"
+            },
+            {
+              "value": "虚构案例 · C2 附表（演示数据，包括所有日期与数值）",
+              "author": "节点",
+              "source": "虚构案例 · C2 附表（演示数据，包括所有日期与数值）",
+              "locked": false,
+              "original": "虚构案例 · C2 附表（演示数据，包括所有日期与数值）",
+              "at": "2025-09-26T10:00:00Z"
+            }
+          ]
+        }
+      ],
+      "summary": "A1 与 A2 都按记录对计数，别名扩展后匹配数由 78 增至 87。B2 按拆分组统计，不能直接排名。C2 只处理两个争议样例，尚无证据表明它被上游采纳。",
+      "author": "示例作者",
+      "summaryAuthor": "示例作者",
+      "created": "2025-09-26T10:00:00Z",
+      "modified": "2025-09-26T10:00:00Z",
+      "revisions": []
+    }
+  ],
+  "views": {
+    "demo": {
+      "topics": [
+        "demo-main",
+        "demo-dedup"
+      ],
+      "positions": {
+        "@demo-main": {
+          "x": 0,
+          "y": 94
+        },
+        "@demo-dedup": {
+          "x": 0,
+          "y": 468
+        },
+        "demo-A1": {
+          "x": 282,
+          "y": 155
+        },
+        "demo-A2": {
+          "x": 564,
+          "y": 155
+        },
+        "demo-A3": {
+          "x": 846,
+          "y": 155
+        },
+        "demo-A4": {
+          "x": 1128,
+          "y": 155
+        },
+        "demo-B1": {
+          "x": 340,
+          "y": 0
+        },
+        "demo-B2": {
+          "x": 622,
+          "y": 0
+        },
+        "demo-B3": {
+          "x": 904,
+          "y": 0
+        },
+        "demo-C1": {
+          "x": 282,
+          "y": 310
+        },
+        "demo-C2": {
+          "x": 564,
+          "y": 310
+        },
+        "demo-C3": {
+          "x": 846,
+          "y": 310
+        },
+        "demo-C4": {
+          "x": 1128,
+          "y": 310
+        },
+        "demo-D1": {
+          "x": 282,
+          "y": 465
+        },
+        "demo-D2": {
+          "x": 564,
+          "y": 465
+        },
+        "demo-D3": {
+          "x": 846,
+          "y": 465
+        },
+        "demo-D4": {
+          "x": 1128,
+          "y": 465
+        },
+        "demo-E1": {
+          "x": 337,
+          "y": 620
+        },
+        "demo-E2": {
+          "x": 619,
+          "y": 620
+        },
+        "demo-E3": {
+          "x": 901,
+          "y": 620
+        }
+      }
+    }
+  }
+}

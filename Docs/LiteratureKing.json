@@ -1,0 +1,9 @@
+{
+  "api": 1,
+  "id": "algorithm.ace",
+  "name": "算法能手 · 关联现有条目",
+  "permissions": [
+    "library.search",
+    "paper.metadata"
+  ]
+}

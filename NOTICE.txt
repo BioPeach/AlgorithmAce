@@ -1,0 +1,30 @@
+Algorithm Ace / 算法能手 v1.0.0
+https://github.com/BioPeach/AlgorithmAce
+Project code is licensed under GNU AGPL version 3 only. See LICENSE.
+
+Parts of the Windows launcher, installer, update logic, local storage,
+reader adapter and graph controls are adapted from Research Octopus
+(https://github.com/BioPeach/ResearchOctopus, AGPL-3.0-only).
+This distribution changes the application identity, data model, scopes,
+interface, graph, packaging and release channel. The protocol for LiteratureKing
+(https://github.com/BioPeach/LiteratureKing) is optional and local.
+LiteratureKing and its data are not distributed with this project.
+
+Third-party code retains its original licensing. The package uses:
+- Lucide icons (https://lucide.dev, ISC and MIT), Docs/Lucide.txt
+- QR code library, Docs/QR.txt
+- Python 3.12 (https://python.org), Docs/Python.txt
+- PyInstaller bootloader (https://github.com/pyinstaller/pyinstaller/tree/v6.22.3)
+  with distribution exception, Docs/PyInstaller.txt
+- cryptography (https://github.com/pyca/cryptography), Docs/cryptography/
+- CFFI (https://github.com/python-cffi/cffi), Docs/CFFI.txt
+- OpenSSL 3.x, copyright The OpenSSL Project Authors, Docs/Apache-2.0.txt
+- SQLite, https://sqlite.org/copyright.html
+
+The Windows package uses Microsoft runtime components under their own terms.
+It requires a local Microsoft Edge installation and .NET Framework.
+It includes the bundled Python runtime's public CA rejection resource when
+required by that runtime. No private key is used or shipped for this purpose.
+All demonstration data is fictional. The installed library, credentials, model
+accounts, external research software and user files are excluded.
+

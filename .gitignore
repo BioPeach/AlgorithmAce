@@ -1,0 +1,26 @@
+# Keep the working library and device state private.
+/Data/
+/Backups/
+/Profile/
+/Snapshots/
+/Attachments/
+/Exports/
+/Build/
+/Runtime/
+/*.exe
+/.venv/
+/venv/
+*.sqlite*
+*.db
+*.log
+*.pdf
+*.pem
+*.zip
+*.pyc
+__pycache__/
+.env*
+node_modules/
+*.local.*
+*.spec
+.vscode/
+.idea/
